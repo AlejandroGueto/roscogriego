@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosco Olímpico | Griego I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #082f49; color: #f0f9ff; overflow-x: hidden; }
+        h1, h2, .font-cinzel { font-family: 'Cinzel', serif; }
+        
+        .rosco-wrapper { position: relative; width: 340px; height: 340px; margin: 0 auto; }
+        .letter {
+            position: absolute; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 18px; transform: translate(-50%, -50%);
+            transition: all 0.4s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 20; color: white;
+        }
+        
+        .status-pending { background: linear-gradient(135deg, #0284c7, #0369a1); border: 2px solid #7dd3fc; }
+        .status-active {
+            background: linear-gradient(135deg, #d97706, #b45309); border: 2px solid #fde68a;
+            transform: translate(-50%, -50%) scale(1.4); z-index: 30; box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
+        }
+        .status-correct { background: linear-gradient(135deg, #059669, #10b981); border: 2px solid #6ee7b7; }
+        .status-incorrect { background: linear-gradient(135deg, #e11d48, #be123c); border: 2px solid #fda4af; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        
+        #fx-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.4; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <canvas id="fx-canvas"></canvas>
+
+    <div id="start-screen" class="relative z-10 min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-sky-900 to-slate-900">
+        <div class="glass-panel p-10 rounded-3xl max-w-xl w-full text-center border-t-2 border-sky-400">
+            <h1 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-amber-200 mb-4">Rosco Olímpico</h1>
+            <h2 class="text-xl text-sky-200 mb-8 uppercase tracking-widest">Griego I · Bachillerato</h2>
+            <div class="text-left bg-slate-800/60 p-6 rounded-xl mb-8 text-sky-100 border border-slate-600">
+                <p class="mb-2">🏛️ <strong>Modo 2 Equipos:</strong> Cada alianza tiene su propio rosco.</p>
+                <p class="mb-2">⏱️ <strong>Tiempo:</strong> 10 minutos para alcanzar la gloria.</p>
+                <p>💡 <strong>Mecánica:</strong> Responde, usa pista o pasa turno con [Espacio].</p>
+            </div>
+            <button onclick="Game.start()" class="w-full bg-gradient-to-r from-amber-600 to-yellow-500 text-white font-cinzel font-bold py-4 text-2xl rounded-xl hover:scale-105 transition-transform shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                INICIAR DESAFÍO
+            </button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden relative z-10 min-h-screen flex-col items-center py-6 px-4">
+        
+        <div class="flex w-full max-w-4xl justify-between gap-4 mb-8">
+            <div id="team-0" class="glass-panel flex-1 flex flex-col items-center rounded-2xl p-4 border-2 border-sky-500 transition-all">
+                <span class="text-sky-300 font-cinzel font-bold uppercase tracking-wider mb-1">Atenas (Eq. 1)</span>
+                <span id="score-0" class="text-4xl font-black text-white">0</span>
+            </div>
+            <div id="team-1" class="glass-panel flex-1 flex flex-col items-center rounded-2xl p-4 border-2 border-rose-500 opacity-60 scale-95 transition-all">
+                <span class="text-rose-300 font-cinzel font-bold uppercase tracking-wider mb-1">Esparta (Eq. 2)</span>
+                <span id="score-1" class="text-4xl font-black text-white">0</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-12 w-full max-w-5xl justify-center">
+            
+            <div class="rosco-wrapper flex items-center justify-center">
+                <div id="timer-container" class="absolute z-10 flex items-center justify-center bg-slate-900/90 rounded-full w-28 h-28 border-4 border-sky-500/50 shadow-[0_0_20px_rgba(14,165,233,0.3)]">
+                    <span id="timer" class="text-5xl font-black text-white">600</span>
+                </div>
+                <div id="rosco-letters" class="absolute inset-0 z-20"></div>
+            </div>
+
+            <div class="w-full max-w-md glass-panel p-8 rounded-3xl flex flex-col shadow-2xl">
+                <div class="flex items-baseline gap-3 mb-4">
+                    <span id="question-letter" class="text-5xl font-cinzel font-black text-amber-400">A</span>
+                    <span id="question-type" class="text-sky-200 font-bold uppercase text-sm bg-sky-900/50 px-3 py-1 rounded-md"></span>
+                </div>
+                
+                <p id="question-text" class="text-xl text-slate-100 mb-6 min-h-[120px] font-medium leading-relaxed"></p>
+                
+                <div id="hint-display" class="hidden text-amber-200 font-medium text-sm bg-amber-900/30 p-3 rounded-lg border border-amber-500/30 mb-4"></div>
+                
+                <input type="text" id="answer-input" autocomplete="off" placeholder="Respuesta..." 
+                    class="bg-slate-800 border-2 border-sky-500/40 text-white w-full rounded-xl px-4 py-3 text-xl text-center font-bold outline-none focus:border-amber-400 mb-4">
+                
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="Game.checkAnswer()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg text-sm transition-colors">Comprobar</button>
+                    <button onclick="Game.showHint()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-lg text-sm transition-colors">Pista</button>
+                    <button onclick="Game.pasapalabra()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-lg text-sm transition-colors">Pasar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTION_POOL = {
+            'A': { type: 'Empieza por', question: 'Diosa patrona de la sabiduría que, según la mitología, nació de la cabeza de Zeus.', answers: ['atenea'], hint: 'Dio nombre a la capital actual de Grecia.' },
+            'B': { type: 'Empieza por', question: 'Sustantivo de la tercera declinación que aparece en el examen y significa "rey" (escríbelo transcrito al castellano).', answers: ['basileus'], hint: 'Empieza por Basi...' },
+            'C': { type: 'Empieza por', question: 'Lúgubre barquero encargado de cruzar a las almas de los muertos a través del río Aqueronte.', answers: ['caronte'], hint: 'Aparece en la pregunta de mitología.' },
+            'D': { type: 'Empieza por', question: 'Sistema de gobierno característico de la Atenas clásica, instaurado a finales del siglo VI a.C.', answers: ['democracia'], hint: 'Significa "poder del pueblo".' },
+            'E': { type: 'Empieza por', question: 'Género literario al que pertenece la Odisea, que narra hazañas heroicas.', answers: ['epica', 'epico'], hint: 'Poesía...' },
+            'F': { type: 'Empieza por', question: 'Pueblo mediterráneo del que los griegos adaptaron su alfabeto.', answers: ['fenicios'], hint: 'Grandes navegantes y comerciantes de la antigüedad.' },
+            'G': { type: 'Empieza por', question: 'Guerras que enfrentaron a las ciudades-estado griegas contra el Imperio persa.', answers: ['guerras medicas', 'medicas'], hint: 'Toman su nombre de los medos (persas).' },
+            'H': { type: 'Empieza por', question: 'Palabra castellana derivada del griego, como las que analizas en la pregunta 6 (ej: cronómetro, ateo).', answers: ['helenismo', 'helenismos'], hint: 'Empieza por la H de Hélade.' },
+            'I': { type: 'Empieza por', question: 'Modo verbal griego que expresa la realidad y cuyos tiempos pasados llevan desinencias secundarias.', answers: ['indicativo'], hint: 'Es el modo más común, también en español.' },
+            'L': { type: 'Empieza por', question: 'Reino del que era soberano Creso, el rey rico del texto a traducir.', answers: ['lidia'], hint: 'Región de Asia Menor.' },
+            'M': { type: 'Empieza por', question: 'Región de la que era rey Alejandro Magno.', answers: ['macedonia'], hint: 'Reino al norte de Grecia.' },
+            'N': { type: 'Empieza por', question: 'Caso en el que se enuncian habitualmente los pronombres y sustantivos griegos, indicando el sujeto.', answers: ['nominativo'], hint: 'El primer caso de la declinación.' },
+            'O': { type: 'Empieza por', question: 'Poema épico griego que narra el peligroso viaje de regreso a casa de su protagonista.', answers: ['odisea'], hint: 'Escrito por Homero.' },
+            'P': { type: 'Empieza por', question: 'Ciudades-estado independientes que conformaban la base de la organización política griega.', answers: ['polis'], hint: 'Atenas y Esparta son ejemplos.' },
+            'S': { type: 'Empieza por', question: 'Sabio griego al que Creso le pregunta quién es el hombre más feliz, según el texto del examen.', answers: ['solon', 'sólon'], hint: 'Uno de los Siete Sabios de Grecia.' },
+            'T': { type: 'Empieza por', question: 'Fenómeno atmosférico del que Zeus es señor, además del cielo.', answers: ['trueno'], hint: 'Suele ir acompañado del rayo.' },
+            'V': { type: 'Empieza por', question: 'Sonidos que los griegos fueron los primeros en añadir al alfabeto fenicio.', answers: ['vocales'], hint: 'A, E, I, O, U.' },
+            'Z': { type: 'Empieza por', question: 'Rey de los dioses olímpicos.', answers: ['zeus'], hint: 'Padre de Atenea.' }
+        };
+
+        const Game = {
+            teams: [
+                { name: 'Atenas', score: 0, color: 'border-sky-500 text-sky-300', letters: [] },
+                { name: 'Esparta', score: 0, color: 'border-rose-500 text-rose-300', letters: [] }
+            ],
+            currentTeam: 0, time: 600, interval: null, active: false,
+
+            start() {
+                const baseQs = Object.keys(QUESTION_POOL).map(k => ({ letter: k, ...QUESTION_POOL[k], status: 'pending' }));
+                this.teams.forEach(t => { t.score = 0; t.letters = JSON.parse(JSON.stringify(baseQs)); t.qIdx = 0; });
+                
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                document.getElementById('game-screen').classList.add('flex');
+                
+                this.active = true;
+                this.renderRosco();
+                this.updateUI();
+                this.loadQ();
+                this.interval = setInterval(() => { this.time--; this.updateUI(); if(this.time<=0) this.end(); }, 1000);
+            },
+
+            renderRosco() {
+                const cont = document.getElementById('rosco-letters');
+                cont.innerHTML = '';
+                const num = this.teams[0].letters.length;
+                for(let i=0; i<num; i++) {
+                    const angle = -Math.PI/2 + (i * 2*Math.PI / num);
+                    const el = document.createElement('div');
+                    el.id = `l-${i}`; el.style.left = `calc(50% + 150px * ${Math.cos(angle)})`; el.style.top = `calc(50% + 150px * ${Math.sin(angle)})`;
+                    cont.appendChild(el);
+                }
+            },
+
+            updateUI() {
+                document.getElementById('timer').innerText = this.time;
+                this.teams.forEach((t, i) => {
+                    document.getElementById(`score-${i}`).innerText = t.score;
+                    const card = document.getElementById(`team-${i}`);
+                    if(i === this.currentTeam) { card.classList.remove('opacity-60','scale-95'); card.classList.add('shadow-[0_0_20px_rgba(255,255,255,0.2)]'); }
+                    else { card.classList.add('opacity-60','scale-95'); card.classList.remove('shadow-[0_0_20px_rgba(255,255,255,0.2)]'); }
+                });
+
+                const t = this.teams[this.currentTeam];
+                t.letters.forEach((q, i) => {
+                    const el = document.getElementById(`l-${i}`);
+                    el.innerText = q.letter;
+                    el.className = `letter status-${q.status} ${i === t.qIdx ? 'status-active' : ''}`;
+                });
+            },
+
+            loadQ() {
+                if(!this.active) return;
+                const t = this.teams[this.currentTeam]; const q = t.letters[t.qIdx];
+                document.getElementById('question-letter').innerText = q.letter;
+                document.getElementById('question-type').innerText = q.type;
+                document.getElementById('question-text').innerText = q.question;
+                document.getElementById('hint-display').classList.add('hidden');
+                document.getElementById('answer-input').value = '';
+                setTimeout(() => document.getElementById('answer-input').focus(), 50);
+            },
+
+            showHint() { document.getElementById('hint-display').innerText = this.teams[this.currentTeam].letters[this.teams[this.currentTeam].qIdx].hint; document.getElementById('hint-display').classList.remove('hidden'); },
+
+            checkAnswer() {
+                if(!this.active) return;
+                const val = document.getElementById('answer-input').value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                if(!val) return;
+                const t = this.teams[this.currentTeam]; const q = t.letters[t.qIdx];
+                
+                if(q.answers.some(a => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === val)) {
+                    q.status = 'correct'; t.score++; this.advance(false);
+                } else {
+                    q.status = 'incorrect'; this.advance(true);
+                }
+            },
+
+            pasapalabra() { this.advance(true); },
+
+            advance(switchTurn) {
+                let nextTeam = switchTurn ? (this.currentTeam + 1) % 2 : this.currentTeam;
+                
+                // Si el equipo al que vamos ya terminó, buscamos si el otro tiene pendientes
+                if(!this.teams[nextTeam].letters.some(q => q.status === 'pending')) {
+                    nextTeam = (nextTeam + 1) % 2;
+                    if(!this.teams[nextTeam].letters.some(q => q.status === 'pending')) return this.end();
+                }
+
+                this.currentTeam = nextTeam;
+                const t = this.teams[this.currentTeam];
+                let found = false;
+                for(let i=0; i<t.letters.length; i++) {
+                    let idx = (t.qIdx + (switchTurn && nextTeam===this.currentTeam?0:1) + i) % t.letters.length;
+                    if(t.letters[idx].status === 'pending') { t.qIdx = idx; found = true; break; }
+                }
+                
+                if(found) { this.updateUI(); this.loadQ(); } else { this.end(); }
+            },
+
+            end() {
+                this.active = false; clearInterval(this.interval);
+                const w = this.teams.sort((a,b)=>b.score-a.score);
+                document.getElementById('game-screen').innerHTML = `<div class="glass-panel p-12 rounded-3xl text-center border-t-4 border-amber-400">
+                    <h2 class="text-5xl font-cinzel font-black text-amber-400 mb-6">Fin del Juego</h2>
+                    <p class="text-2xl text-white mb-8">Ganador: <strong>${w[0].score === w[1].score ? '¡EMPATE!' : w[0].name}</strong></p>
+                    <button onclick="location.reload()" class="px-8 py-3 bg-sky-600 text-white font-bold rounded-xl">Jugar de Nuevo</button>
+                </div>`;
+            }
+        };
+
+        document.addEventListener('keydown', e => {
+            if(e.key === 'Enter') Game.checkAnswer();
+            else if(e.code === 'Space' && document.getElementById('answer-input').value==='') { e.preventDefault(); Game.pasapalabra(); }
+        });
+    </script>
+</body>
+</html>
