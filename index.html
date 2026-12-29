@@ -6,11 +6,11 @@
     <title>Rosco Olímpico | Griego I</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
-    
+
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #082f49; color: #f0f9ff; overflow-x: hidden; }
         h1, h2, .font-cinzel { font-family: 'Cinzel', serif; }
-        
+
         .rosco-wrapper { position: relative; width: 340px; height: 340px; margin: 0 auto; }
         .letter {
             position: absolute; width: 40px; height: 40px; border-radius: 50%;
@@ -18,7 +18,7 @@
             font-weight: 900; font-size: 18px; transform: translate(-50%, -50%);
             transition: all 0.4s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 20; color: white;
         }
-        
+
         .status-pending { background: linear-gradient(135deg, #0284c7, #0369a1); border: 2px solid #7dd3fc; }
         .status-active {
             background: linear-gradient(135deg, #d97706, #b45309); border: 2px solid #fde68a;
@@ -28,8 +28,19 @@
         .status-incorrect { background: linear-gradient(135deg, #e11d48, #be123c); border: 2px solid #fda4af; }
 
         .glass-panel { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
-        
+
         #fx-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.4; }
+    </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @supports (height: 100dvh) {
+            .h-screen { height: 100dvh; }
+            .min-h-screen { min-height: 100dvh; }
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -51,7 +62,7 @@
     </div>
 
     <div id="game-screen" class="hidden relative z-10 min-h-screen flex-col items-center py-6 px-4">
-        
+
         <div class="flex w-full max-w-4xl justify-between gap-4 mb-8">
             <div id="team-0" class="glass-panel flex-1 flex flex-col items-center rounded-2xl p-4 border-2 border-sky-500 transition-all">
                 <span class="text-sky-300 font-cinzel font-bold uppercase tracking-wider mb-1">Atenas (Eq. 1)</span>
@@ -64,7 +75,7 @@
         </div>
 
         <div class="flex flex-col lg:flex-row items-center gap-12 w-full max-w-5xl justify-center">
-            
+
             <div class="rosco-wrapper flex items-center justify-center">
                 <div id="timer-container" class="absolute z-10 flex items-center justify-center bg-slate-900/90 rounded-full w-28 h-28 border-4 border-sky-500/50 shadow-[0_0_20px_rgba(14,165,233,0.3)]">
                     <span id="timer" class="text-5xl font-black text-white">600</span>
@@ -77,14 +88,14 @@
                     <span id="question-letter" class="text-5xl font-cinzel font-black text-amber-400">A</span>
                     <span id="question-type" class="text-sky-200 font-bold uppercase text-sm bg-sky-900/50 px-3 py-1 rounded-md"></span>
                 </div>
-                
+
                 <p id="question-text" class="text-xl text-slate-100 mb-6 min-h-[120px] font-medium leading-relaxed"></p>
-                
+
                 <div id="hint-display" class="hidden text-amber-200 font-medium text-sm bg-amber-900/30 p-3 rounded-lg border border-amber-500/30 mb-4"></div>
-                
-                <input type="text" id="answer-input" autocomplete="off" placeholder="Respuesta..." 
+
+                <input type="text" id="answer-input" autocomplete="off" placeholder="Respuesta..."
                     class="bg-slate-800 border-2 border-sky-500/40 text-white w-full rounded-xl px-4 py-3 text-xl text-center font-bold outline-none focus:border-amber-400 mb-4">
-                
+
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="Game.checkAnswer()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg text-sm transition-colors">Comprobar</button>
                     <button onclick="Game.showHint()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-lg text-sm transition-colors">Pista</button>
@@ -110,7 +121,7 @@
             'N': { type: 'Empieza por', question: 'Caso en el que se enuncian habitualmente los pronombres y sustantivos griegos, indicando el sujeto.', answers: ['nominativo'], hint: 'El primer caso de la declinación.' },
             'O': { type: 'Empieza por', question: 'Poema épico griego que narra el peligroso viaje de regreso a casa de su protagonista.', answers: ['odisea'], hint: 'Escrito por Homero.' },
             'P': { type: 'Empieza por', question: 'Ciudades-estado independientes que conformaban la base de la organización política griega.', answers: ['polis'], hint: 'Atenas y Esparta son ejemplos.' },
-            'S': { type: 'Empieza por', question: 'Sabio griego al que Creso le pregunta quién es el hombre más feliz, según el texto del examen.', answers: ['solon', 'sólon'], hint: 'Uno de los Siete Sabios de Grecia.' },
+            'S': { type: 'Empieza por', question: 'Sabio griego al que Creso le pregunta quién es el hombre más feliz, según el texto del examen.', answers: ['Solón'], hint: 'Uno de los Siete Sabios de Grecia.' },
             'T': { type: 'Empieza por', question: 'Fenómeno atmosférico del que Zeus es señor, además del cielo.', answers: ['trueno'], hint: 'Suele ir acompañado del rayo.' },
             'V': { type: 'Empieza por', question: 'Sonidos que los griegos fueron los primeros en añadir al alfabeto fenicio.', answers: ['vocales'], hint: 'A, E, I, O, U.' },
             'Z': { type: 'Empieza por', question: 'Rey de los dioses olímpicos.', answers: ['zeus'], hint: 'Padre de Atenea.' }
@@ -126,16 +137,18 @@
             start() {
                 const baseQs = Object.keys(QUESTION_POOL).map(k => ({ letter: k, ...QUESTION_POOL[k], status: 'pending' }));
                 this.teams.forEach(t => { t.score = 0; t.letters = JSON.parse(JSON.stringify(baseQs)); t.qIdx = 0; });
-                
+
                 document.getElementById('start-screen').classList.add('hidden');
                 document.getElementById('game-screen').classList.remove('hidden');
                 document.getElementById('game-screen').classList.add('flex');
-                
+
                 this.active = true;
                 this.renderRosco();
                 this.updateUI();
                 this.loadQ();
-                this.interval = setInterval(() => { this.time--; this.updateUI(); if(this.time<=0) this.end(); }, 1000);
+                clearInterval(this.interval);
+                this.deadline = Date.now() + this.time * 1000;
+                this.interval = setInterval(() => { this.time = Math.max(0, Math.ceil((this.deadline - Date.now()) / 1000)); this.updateUI(); if(this.time<=0) this.end(); }, 1000);
             },
 
             renderRosco() {
@@ -181,23 +194,29 @@
             showHint() { document.getElementById('hint-display').innerText = this.teams[this.currentTeam].letters[this.teams[this.currentTeam].qIdx].hint; document.getElementById('hint-display').classList.remove('hidden'); },
 
             checkAnswer() {
+                if (this.active && Date.now() >= this.deadline) return this.end();
                 if(!this.active) return;
-                const val = document.getElementById('answer-input').value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                const val = document.getElementById('answer-input').value.trim().toLowerCase().normalize("NFD").replace(/n\u0303/g, "ñ").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
                 if(!val) return;
                 const t = this.teams[this.currentTeam]; const q = t.letters[t.qIdx];
-                
-                if(q.answers.some(a => a.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === val)) {
+
+                if(q.answers.some(a => a.trim().toLowerCase().normalize("NFD").replace(/n\u0303/g, "ñ").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ") === val)) {
                     q.status = 'correct'; t.score++; this.advance(false);
                 } else {
                     q.status = 'incorrect'; this.advance(true);
                 }
             },
 
-            pasapalabra() { this.advance(true); },
+            pasapalabra() {
+                if (!this.active) return;
+                const team = this.teams[this.currentTeam];
+                team.qIdx = (team.qIdx + 1) % team.letters.length;
+                this.advance(true);
+            },
 
             advance(switchTurn) {
                 let nextTeam = switchTurn ? (this.currentTeam + 1) % 2 : this.currentTeam;
-                
+
                 // Si el equipo al que vamos ya terminó, buscamos si el otro tiene pendientes
                 if(!this.teams[nextTeam].letters.some(q => q.status === 'pending')) {
                     nextTeam = (nextTeam + 1) % 2;
@@ -208,25 +227,28 @@
                 const t = this.teams[this.currentTeam];
                 let found = false;
                 for(let i=0; i<t.letters.length; i++) {
-                    let idx = (t.qIdx + (switchTurn && nextTeam===this.currentTeam?0:1) + i) % t.letters.length;
+                    let idx = (t.qIdx + i) % t.letters.length;
                     if(t.letters[idx].status === 'pending') { t.qIdx = idx; found = true; break; }
                 }
-                
+
                 if(found) { this.updateUI(); this.loadQ(); } else { this.end(); }
             },
 
             end() {
                 this.active = false; clearInterval(this.interval);
-                const w = this.teams.sort((a,b)=>b.score-a.score);
+                const w = [...this.teams].sort((a,b)=>b.score-a.score);
                 document.getElementById('game-screen').innerHTML = `<div class="glass-panel p-12 rounded-3xl text-center border-t-4 border-amber-400">
                     <h2 class="text-5xl font-cinzel font-black text-amber-400 mb-6">Fin del Juego</h2>
                     <p class="text-2xl text-white mb-8">Ganador: <strong>${w[0].score === w[1].score ? '¡EMPATE!' : w[0].name}</strong></p>
-                    <button onclick="location.reload()" class="px-8 py-3 bg-sky-600 text-white font-bold rounded-xl">Jugar de Nuevo</button>
+                    <p class="text-xl text-white mb-8">${w.map(t => `${t.name}: ${t.score}`).join(' · ')}</p>
+                    <button onclick="location.reload()"  class="px-8 py-3 bg-sky-600 text-white font-bold rounded-xl">Jugar de Nuevo</button>
                 </div>`;
             }
         };
 
         document.addEventListener('keydown', e => {
+            if (!Game.active) return;
+            if (e.isComposing || e.repeat || e.target.closest('button')) return;
             if(e.key === 'Enter') Game.checkAnswer();
             else if(e.code === 'Space' && document.getElementById('answer-input').value==='') { e.preventDefault(); Game.pasapalabra(); }
         });
